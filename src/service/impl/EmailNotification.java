@@ -1,3 +1,6 @@
+package service.impl;
+import service.NotificationService;
+
 public class EmailNotification implements NotificationService {
     @Override
     public void sendNotification(String message, String recipient) {

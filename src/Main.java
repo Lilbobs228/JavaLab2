@@ -1,12 +1,21 @@
+
 import java.util.Locale;
 
-public class Billing {
+import billing.LoaderService;
+import model.CorporateVan;
+import model.UserVan;
+import model.Van;
+import service.NotificationService;
+import service.impl.EmailNotification;
+import service.impl.SmsNotification;
+
+public class Main {
     private static int totalSubscribersCount = 0;
     private static double totalRevenue = 0.0;
 
     private final NotificationService notificationService;
 
-    public Billing(NotificationService notificationService) {
+    public Main(NotificationService notificationService) {
         if (notificationService == null) {
             throw new IllegalArgumentException("Сервис уведомлений должен быть указан");
         }
@@ -22,6 +31,14 @@ public class Billing {
             System.out.println("[WARNING] Оплата отклонена: некорректная сумма " + finalPrice);
             return;
         }
+        if (notificationService instanceof SmsNotification && !isValidPhoneNumber(contact)) {
+            System.out.println("[WARNING] Оплата отклонена: некорректный номер телефона " + contact);
+            return;
+        }
+        if (notificationService instanceof EmailNotification && !isValidEmail(contact)) {
+            System.out.println("[WARNING] Оплата отклонена: некорректный Email " + contact);
+            return;
+        }
 
         totalSubscribersCount++;
         totalRevenue += finalPrice;
@@ -30,6 +47,18 @@ public class Billing {
                 "Оплата аренды %s принята. Сумма: %.2f руб.",
                 sub.getModel(), finalPrice);
         notificationService.sendNotification(message, contact);
+    }
+
+    private static boolean isValidPhoneNumber(String phoneNumber) {
+        return phoneNumber != null && phoneNumber.matches("(?:\\+7|8)\\d{10}");
+    }
+
+    private static boolean isValidEmail(String email) {
+        return email != null
+                && email.matches("[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+"
+                        + "(?:\\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@"
+                        + "(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\.)+"
+                        + "[A-Za-z]{2,63}");
     }
 
     public static int getTotalSubscribersCount() {
@@ -49,7 +78,7 @@ public class Billing {
     public static void main(String[] args) {
         LoaderService loader = new LoaderService("Услуги грузчика", 750.0);
 
-        Billing smsBilling = new Billing(new SmsNotification());
+        Main smsBilling = new Main(new SmsNotification());
         Van userVan = new UserVan("Mercedes-Benz Sprinter", 3000.0, "Средний фургон");
         double userPrice = userVan.calculateBillingPrice();
 
@@ -57,7 +86,7 @@ public class Billing {
         printPrice(userVan, userPrice);
         smsBilling.processPayment(userVan, "+79991234567", userPrice);
 
-        Billing emailBilling = new Billing(new EmailNotification());
+        Main emailBilling = new Main(new EmailNotification());
         Van corporateVan = new CorporateVan("Volvo FH", 5000.0, "Большая фура", 5);
 
         System.out.println("\n===== ОПЛАТА ЮРИДИЧЕСКИМ ЛИЦОМ =====");

@@ -1,3 +1,6 @@
+package model;
+import billing.LoaderService;
+
 public class CorporateVan extends Van {
     private static final int MIN_LICENSES_COUNT = 1;
 

@@ -1,3 +1,6 @@
+package service.impl;
+import service.NotificationService;
+
 public class SmsNotification implements NotificationService {
     private static final int MIN_PHONE_LENGTH = 11;
 

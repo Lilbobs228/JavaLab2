@@ -1,3 +1,4 @@
+package billing;
 public class LoaderService {
     private final String name;
     private double hourlyRate;

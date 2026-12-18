@@ -1,3 +1,5 @@
+package model;
+import billing.LoaderService;
 public abstract class Van {
     private static final String SIZE_SMALL = "Малый фургон";
     private static final String SIZE_MEDIUM = "Средний фургон";
